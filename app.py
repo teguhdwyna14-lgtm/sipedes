@@ -1,4 +1,3 @@
-
 import os
 import sqlite3
 import functools
@@ -472,37 +471,81 @@ def listing(jenis):
                 WHERE u.id = ?
             """, (session["uid"],)).fetchall()
 
-    # Pencarian data warga
+    # ==================================================
+    # PENCARIAN DATA WARGA
+    # ==================================================
+
     elif jenis == "warga" and session.get("uid"):
 
         q = request.args.get("q", "").strip()
 
         if q:
 
-            rows = c.execute("""
-                SELECT
-                    u.id,
-                    u.nama,
-                    k.kk,
-                    k.alamat
+            # ADMIN TETAP BISA MENCARI NAMA DAN NOMOR KK
+            if session.get("role") == "admin":
 
-                FROM users u
+                rows = c.execute("""
+                    SELECT
+                        u.id,
+                        u.nama,
+                        u.wa,
+                        k.kk,
+                        k.alamat
 
-                LEFT JOIN keluarga k
-                ON k.id = u.keluarga_id
+                    FROM users u
 
-                WHERE u.role = 'warga'
-                AND (
-                    u.nama LIKE ?
-                    OR k.kk LIKE ?
-                )
+                    LEFT JOIN keluarga k
+                    ON k.id = u.keluarga_id
 
-                ORDER BY u.nama
-                LIMIT 50
-            """, (
-                "%" + q + "%",
-                "%" + q + "%"
-            )).fetchall()
+                    WHERE u.role = 'warga'
+                    AND (
+                        u.nama LIKE ?
+                        OR k.kk LIKE ?
+                    )
+
+                    ORDER BY u.nama
+                    LIMIT 50
+                """, (
+                    "%" + q + "%",
+                    "%" + q + "%"
+                )).fetchall()
+
+            # WARGA HANYA BISA MENCARI BERDASARKAN NAMA
+            else:
+
+                rows = c.execute("""
+                    WITH matched AS (
+                        SELECT id, keluarga_id
+                        FROM users
+                        WHERE role = 'warga'
+                        AND nama LIKE ?
+                        ORDER BY nama
+                        LIMIT 50
+                    ),
+                    matched_families AS (
+                        SELECT DISTINCT keluarga_id
+                        FROM matched
+                        WHERE keluarga_id IS NOT NULL
+                    )
+                    SELECT
+                        u.id,
+                        u.nama,
+                        u.wa,
+                        COALESCE(u.keluarga_id, -u.id) AS family_group
+                    FROM users u
+                    WHERE u.role = 'warga'
+                    AND (
+                        u.keluarga_id IN (
+                            SELECT keluarga_id FROM matched_families
+                        )
+                        OR u.id IN (
+                            SELECT id FROM matched WHERE keluarga_id IS NULL
+                        )
+                    )
+                    ORDER BY family_group, u.nama
+                """, (
+                    "%" + q + "%",
+                )).fetchall()
 
     # Pengajuan surat
     elif jenis == "layanan" and session.get("uid"):
@@ -575,6 +618,24 @@ def keluarga(uid):
     if not user or not user["keluarga_id"]:
         c.close()
         abort(404)
+
+    # ADMIN TETAP BISA MELIHAT KK SEMUA WARGA
+    # WARGA HANYA BISA MELIHAT KK KELUARGANYA SENDIRI
+    if session.get("role") != "admin":
+
+        current_user = c.execute("""
+            SELECT keluarga_id
+            FROM users
+            WHERE id = ? AND role = 'warga'
+        """, (session.get("uid"),)).fetchone()
+
+        if (
+            not current_user
+            or not current_user["keluarga_id"]
+            or current_user["keluarga_id"] != user["keluarga_id"]
+        ):
+            c.close()
+            abort(404)
 
     k = c.execute("""
         SELECT *
@@ -1131,8 +1192,6 @@ def download_peta():
         as_attachment=True,
         download_name="tautan-peta-desa.csv"
     )
-
-
 
 
 if __name__ == "__main__":
