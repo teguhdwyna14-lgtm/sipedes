@@ -1,6 +1,7 @@
 # SIPEDES - Website Desa (Flask + SQLite)
 
 ## Menjalankan di Windows / VS Code
+
 1. Ekstrak ZIP dan buka folder SIPEDES di VS Code.
 2. Buka Terminal > New Terminal.
 3. Jalankan `py -m pip install -r requirements.txt`
@@ -12,6 +13,7 @@ Login admin demo: username `admin`, password `AdminDesa!2026` (WAJIB ganti saat 
 Di panel admin: tambah KK dahulu, kemudian buat akun warga. Username warga ditentukan admin. Password awal otomatis DDMMYYYY: 10 Januari 2006 = 10012006. Setelah login pertama warga wajib mengganti password.
 
 ## Catatan penting
+
 - Ini prototipe fungsional lokal, BUKAN sistem siap produksi untuk data kependudukan asli.
 - Sebelum online: wajib HTTPS, CSRF protection, pembatasan percobaan login, audit log, backup terenkripsi, pengelolaan hak akses yang lebih rinci, kebijakan privasi, dan pemeriksaan keamanan.
 - Surat baru berupa pengajuan dan status; belum menghasilkan PDF surat bertanda tangan elektronik. Penandatanganan resmi tetap dilakukan pihak berwenang.
