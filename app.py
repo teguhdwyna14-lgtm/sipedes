@@ -488,7 +488,6 @@ def listing(jenis):
                     SELECT
                         u.id,
                         u.nama,
-                        u.wa,
                         k.kk,
                         k.alamat
 
@@ -542,7 +541,7 @@ def listing(jenis):
                             SELECT id FROM matched WHERE keluarga_id IS NULL
                         )
                     )
-                    ORDER BY family_group, u.nama
+                    ORDER BY u.nama
                 """, (
                     "%" + q + "%",
                 )).fetchall()

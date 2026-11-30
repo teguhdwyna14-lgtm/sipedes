@@ -80,6 +80,26 @@ nav a:hover {
   color: var(--green);
 }
 
+.nav-toggle {
+  display: none;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: #eef5ed;
+  cursor: pointer;
+}
+
+.nav-toggle span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  margin: 4px auto;
+  border-radius: 2px;
+  background: var(--dark);
+}
+
 .auth {
   display: flex;
   gap: 12px;
@@ -605,7 +625,7 @@ footer p {
 @media (max-width: 1100px) {
   .nav {
     border-radius: 25px;
-    align-items: flex-start;
+    align-items: center;
     flex-wrap: wrap;
     margin-bottom: -140px;
   }
@@ -613,6 +633,18 @@ footer p {
   .nav nav {
     order: 3;
     width: 100%;
+  }
+
+  .nav-toggle {
+    display: block;
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .nav-links.open {
+    display: flex;
   }
 
   .hero-inner {

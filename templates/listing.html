@@ -245,9 +245,6 @@
 
       {% elif jenis == 'warga' %}
       <h2>{{ r.nama }}</h2>
-      {% if r.wa %}
-      <p>Nomor HP/WhatsApp: {{ r.wa }}</p>
-      {% endif %}
 
       {% if role == 'admin' and r.kk %}
       <p>Nomor KK: {{ r.kk }}</p>

@@ -10,7 +10,7 @@ from xml.sax.saxutils import escape
 
 from flask import (
     Flask, render_template, request, redirect,
-    url_for, session, flash, send_file, abort
+    url_for, session, flash, send_file, abort, jsonify
 )
 
 from werkzeug.security import (
@@ -368,6 +368,22 @@ def logout():
     return redirect(url_for("home"))
 
 
+@app.route("/api/session")
+def api_session():
+    if not session.get("uid"):
+        return jsonify({
+            "authenticated": False,
+            "name": None,
+            "role": None,
+        })
+
+    return jsonify({
+        "authenticated": True,
+        "name": session.get("nama"),
+        "role": session.get("role"),
+    })
+
+
 # ==================================================
 # GANTI PASSWORD
 # ==================================================
@@ -479,30 +495,68 @@ def listing(jenis):
 
         if q:
 
-            rows = c.execute("""
-                SELECT
-                    u.id,
-                    u.nama,
-                    k.kk,
-                    k.alamat
+            if session.get("role") == "admin":
 
-                FROM users u
+                rows = c.execute("""
+                    SELECT
+                        u.id,
+                        u.nama,
+                        k.kk,
+                        k.alamat
 
-                LEFT JOIN keluarga k
-                ON k.id = u.keluarga_id
+                    FROM users u
 
-                WHERE u.role = 'warga'
-                AND (
-                    u.nama LIKE ?
-                    OR k.kk LIKE ?
-                )
+                    LEFT JOIN keluarga k
+                    ON k.id = u.keluarga_id
 
-                ORDER BY u.nama
-                LIMIT 50
-            """, (
-                "%" + q + "%",
-                "%" + q + "%"
-            )).fetchall()
+                    WHERE u.role = 'warga'
+                    AND (
+                        u.nama LIKE ?
+                        OR k.kk LIKE ?
+                    )
+
+                    ORDER BY u.nama
+                    LIMIT 50
+                """, (
+                    "%" + q + "%",
+                    "%" + q + "%"
+                )).fetchall()
+
+            else:
+
+                rows = c.execute("""
+                    WITH matched AS (
+                        SELECT id, keluarga_id
+                        FROM users
+                        WHERE role = 'warga'
+                        AND nama LIKE ?
+                        ORDER BY nama
+                        LIMIT 50
+                    ),
+                    matched_families AS (
+                        SELECT DISTINCT keluarga_id
+                        FROM matched
+                        WHERE keluarga_id IS NOT NULL
+                    )
+                    SELECT
+                        u.id,
+                        u.nama,
+                        u.wa,
+                        COALESCE(u.keluarga_id, -u.id) AS family_group
+                    FROM users u
+                    WHERE u.role = 'warga'
+                    AND (
+                        u.keluarga_id IN (
+                            SELECT keluarga_id FROM matched_families
+                        )
+                        OR u.id IN (
+                            SELECT id FROM matched WHERE keluarga_id IS NULL
+                        )
+                    )
+                    ORDER BY u.nama
+                """, (
+                    "%" + q + "%",
+                )).fetchall()
 
     # Pengajuan surat
     elif jenis == "layanan" and session.get("uid"):

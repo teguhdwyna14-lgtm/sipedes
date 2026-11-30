@@ -181,12 +181,16 @@
     <h2>Cari Data Warga</h2>
 
     <form method="get">
+      {% if role == 'admin' %}
       <label for="q">Nama Warga atau Nomor KK</label>
+      {% else %}
+      <label for="q">Nama Warga</label>
+      {% endif %}
       <input
         id="q"
         name="q"
         value="{{ request.args.get('q', '') }}"
-        placeholder="Masukkan nama atau nomor KK"
+        placeholder="{% if role == 'admin' %}Masukkan nama atau nomor KK{% else %}Masukkan nama warga{% endif %}"
         required
       />
 
@@ -196,7 +200,19 @@
   {% endif %} {# ==================== DAFTAR DATA ==================== #} {% if jenis != 'layanan'
   %}
   <div class="cards">
-    {% for r in rows %}
+    {% if jenis == 'warga' and role != 'admin' %} {% for family_group, members in
+    rows|groupby('family_group') %}
+    <article class="item">
+      <h2>Anggota Keluarga</h2>
+      {% for member in members %}
+      <p><strong>{{ member.nama }}</strong></p>
+      {% if member.wa %}
+      <p>Nomor HP/WhatsApp: {{ member.wa }}</p>
+      {% endif %} {% endfor %}
+    </article>
+    {% else %}
+    <p>Belum ada data untuk ditampilkan.</p>
+    {% endfor %} {% else %} {% for r in rows %}
     <article class="item">
       {% if jenis in ['berita', 'pengumuman'] %}
       <small>{{ r.tanggal }}</small>
@@ -219,9 +235,9 @@
 
       {% elif jenis == 'warga' %}
       <h2>{{ r.nama }}</h2>
-      <p>Nomor KK: {{ r.kk or 'Belum terhubung' }}</p>
 
-      {% if r.kk %}
+      {% if role == 'admin' and r.kk %}
+      <p>Nomor KK: {{ r.kk }}</p>
       <a href="{{ url_for('keluarga', uid=r.id) }}"> Lihat Anggota Keluarga → </a>
       {% endif %} {% elif jenis == 'bansos' %}
       <h2>{{ r.program }}</h2>
@@ -262,7 +278,7 @@
     </article>
     {% else %}
     <p>Belum ada data untuk ditampilkan.</p>
-    {% endfor %}
+    {% endfor %} {% endif %}
   </div>
   {% endif %} {% endif %}
 </main>
