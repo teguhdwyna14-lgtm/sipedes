@@ -7,6 +7,11 @@
   "files.insertFinalNewline": true,
   "[typescript]": { "editor.defaultFormatter": "dbaeumer.vscode-eslint" },
   "[typescriptreact]": { "editor.defaultFormatter": "dbaeumer.vscode-eslint" },
+  "[html]": { "editor.formatOnSave": false },
+  "[jinja-html]": { "editor.formatOnSave": false },
+  "[django-html]": { "editor.formatOnSave": false },
+  "[jinja]": { "editor.formatOnSave": false },
+  "[jinja2]": { "editor.formatOnSave": false },
   "tailwindCSS.includePatterns": ["apps/web/**/*.{ts,tsx,css}"],
   "typescript.tsdk": "node_modules/typescript/lib",
   "python.terminal.useEnvFile": true

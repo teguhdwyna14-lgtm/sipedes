@@ -139,7 +139,11 @@
           <label>Status Permohonan</label>
           <select name="status" required>
             {% for s in ['Menunggu', 'Diproses', 'Disetujui', 'Ditolak', 'Selesai'] %}
-            <option value="{{ s }}" {% if r.status == s %}selected{% endif %}>{{ s }}</option>
+            {% if r.status == s %}
+            <option value="{{ s }}" selected>{{ s }}</option>
+            {% else %}
+            <option value="{{ s }}">{{ s }}</option>
+            {% endif %}
             {% endfor %}
           </select>
 
@@ -275,7 +279,11 @@
         <label>Status Keluhan</label>
         <select name="status" required>
           {% for s in ['Diterima', 'Diproses', 'Selesai', 'Ditolak'] %}
-          <option value="{{ s }}" {% if r.status == s %}selected{% endif %}>{{ s }}</option>
+          {% if r.status == s %}
+          <option value="{{ s }}" selected>{{ s }}</option>
+          {% else %}
+          <option value="{{ s }}">{{ s }}</option>
+          {% endif %}
           {% endfor %}
         </select>
 
