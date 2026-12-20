@@ -121,7 +121,7 @@ export function VillageMapPage() {
             <div className="inline-block px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-xs font-semibold mb-4 border border-gold-500/30">
               Peta Desa
             </div>
-            <h1 className="text-3xl sm:text-4xl font-bold mb-3">Peta Desa Sukamaju</h1>
+            <h1 className="text-3xl sm:text-4xl font-bold mb-3">Peta Desa Bakung Kidul</h1>
             <p className="text-cream-200">
               Jelajahi lokasi penting desa: kantor desa, fasilitas umum, batas wilayah, dan usaha warga. Klik marker untuk informasi detail.
             </p>

@@ -9,27 +9,36 @@
   <body>
     <header class="nav">
       <a class="brand" href="/">✺ <b>SIPEDES</b></a>
-      <nav>
-        <a href="/">Beranda</a><a href="/layanan">Layanan</a><a href="/berita">Berita</a
-        ><a href="/bansos">Bansos</a><a href="/pengumuman">Pengumuman</a
-        ><a href="/keluhan">Keluh Kesah</a><a href="/jasa">Jasa Warga</a
-        ><a href="/warga">Data Warga</a><a href="/peta">Peta</a>
+
+      <button class="nav-toggle" type="button" aria-label="Buka menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links">
+        <a href="/">Beranda</a>
+        <a href="/layanan">Layanan</a>
+        <a href="/berita">Berita</a>
+        <a href="/bansos">Bansos</a>
+        <a href="/pengumuman">Pengumuman</a>
+        <a href="/keluhan">Keluh Kesah</a>
+        <a href="/jasa">Jasa Warga</a>
+        <a href="/warga">Data Warga</a>
+        <a href="/peta">Peta</a>
       </nav>
-      <div class="auth">
-        {% if me %}<span>{{me}}</span>{% if role=='admin' %}<a href="/admin">Admin</a>{% endif %}<a
-          class="pill"
-          href="/logout"
-          >Keluar ↗</a
-        >{% else %}<a class="pill" href="/login">Login →</a>{% endif %}
+
+      <div class="auth" id="toolbar-auth">
+        <a class="pill" href="/login">Login →</a>
       </div>
     </header>
+
     {% with msgs=get_flashed_messages() %}{% if msgs %}
     <div class="flashes">
       {% for m in msgs %}
       <p>{{m}}</p>
       {% endfor %}
     </div>
-    {% endif %}{% endwith %}{% block content %}{% endblock %}
+    {% endif %}{% endwith %} {% block content %}{% endblock %}
+
     <footer>
       <b>✺ SIPEDES</b>
       <p>
@@ -37,5 +46,42 @@
         terautentikasi.
       </p>
     </footer>
+
+    <script>
+      const navToggle = document.querySelector('.nav-toggle');
+      const navLinks = document.querySelector('.nav-links');
+
+      navToggle?.addEventListener('click', () => {
+        const isOpen = navLinks.classList.toggle('open');
+        navToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      fetch('/api/session')
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data) => {
+          if (!data?.authenticated) return;
+
+          const auth = document.querySelector('#toolbar-auth');
+          auth.innerHTML = '';
+
+          const name = document.createElement('span');
+          name.textContent = data.name || 'Pengguna';
+          auth.appendChild(name);
+
+          if (data.role === 'admin') {
+            const admin = document.createElement('a');
+            admin.href = '/admin';
+            admin.textContent = 'Admin';
+            auth.appendChild(admin);
+          }
+
+          const logout = document.createElement('a');
+          logout.className = 'pill';
+          logout.href = '/logout';
+          logout.textContent = 'Keluar ↗';
+          auth.appendChild(logout);
+        })
+        .catch(() => {});
+    </script>
   </body>
 </html>

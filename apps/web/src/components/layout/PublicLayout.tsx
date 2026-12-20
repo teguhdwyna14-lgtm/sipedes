@@ -7,7 +7,7 @@ import { ToastContainer } from '../ui/ToastContainer';
 
 export function PublicLayout() {
   return (
-    <div className="min-h-screen flex flex-col bg-batik-pattern">
+    <div className="public-layout min-h-screen flex flex-col bg-white">
       <Header />
       <main className="flex-1">
         <Outlet />

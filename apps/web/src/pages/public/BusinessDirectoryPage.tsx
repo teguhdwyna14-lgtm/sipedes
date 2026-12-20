@@ -104,7 +104,7 @@ export function BusinessDirectoryPage() {
             </div>
             <h1 className="text-3xl sm:text-4xl font-bold mb-3">Jasa & Usaha Warga</h1>
             <p className="text-cream-200">
-              Temukan jasa dan usaha warga Desa Sukamaju. Dari kuliner, kerajinan, jasa harian, hingga pertanian. Hubungi langsung pemilik usaha melalui WhatsApp.
+              Temukan jasa dan usaha warga Desa Bakung Kidul. Dari kuliner, kerajinan, jasa harian, hingga pertanian. Hubungi langsung pemilik usaha melalui WhatsApp.
             </p>
           </div>
         </div>

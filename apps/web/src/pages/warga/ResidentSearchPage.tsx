@@ -81,7 +81,7 @@ export function ResidentSearchPage() {
       <div>
         <h1 className="text-2xl font-bold text-forest-900">Cari Warga</h1>
         <p className="text-sm text-forest-600 mt-1">
-          Cari warga Desa Sukamaju berdasarkan nama. Untuk membedakan warga dengan nama sama, perhatikan RT/RW dan kepala keluarga.
+          Cari warga Desa Bakung Kidul berdasarkan nama. Untuk membedakan warga dengan nama sama, perhatikan RT/RW dan kepala keluarga.
         </p>
       </div>
 

@@ -8,25 +8,21 @@ export function ProfilePage() {
 
   if (loading) return <LoadingState />;
 
-  const villageName = settings?.village_name ?? 'Sukamaju';
+  const villageName = settings?.village_name?.replace(/^Desa\s+/i, '') ?? 'Bakung Kidul';
   const district = settings?.district ?? '';
   const regency = settings?.regency ?? '';
   const province = settings?.province ?? '';
 
   return (
     <div>
-      {/* Hero kecil */}
-      <section className="relative bg-forest-800 text-cream-50 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-forest-900/80 to-forest-700/40" />
-        <div className="container-app relative py-16 sm:py-20">
+      <section className="bg-cream-50 text-forest-900">
+        <div className="container-app py-12 sm:py-14">
           <div className="max-w-3xl">
-            <div className="inline-block px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-xs font-semibold mb-4 border border-gold-500/30">
-              Profil Desa
-            </div>
+            <span className="mb-3 block text-xs font-extrabold uppercase tracking-[0.16em] text-forest-600">Profil Desa</span>
             <h1 className="text-4xl sm:text-5xl font-bold leading-tight mb-4">
               Desa {villageName}
             </h1>
-            <p className="text-lg text-cream-200 leading-relaxed">
+            <p className="text-lg text-cream-700 leading-relaxed">
               {district && <>{district}, </>}
               {regency && <>{regency}, </>}
               {province}

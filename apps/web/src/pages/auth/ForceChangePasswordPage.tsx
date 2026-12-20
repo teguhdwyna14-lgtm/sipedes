@@ -1,12 +1,11 @@
 // Halaman wajib ganti password setelah login pertama
 
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { api } from '../../lib/api';
 import { useAuthStore } from '../../store/authStore';
 import { useToastStore } from '../../store/toastStore';
-import { ToastContainer } from '../../components/ui/ToastContainer';
 import { cn } from '../../lib/utils';
 
 interface FieldErrors {
@@ -76,19 +75,8 @@ export function ForceChangePasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-forest-800 to-forest-950 p-4">
-      <ToastContainer />
+    <section className="container-app flex min-h-[65vh] items-center justify-center py-10">
       <div className="w-full max-w-md">
-        <Link to="/" className="flex items-center justify-center gap-3 mb-8">
-          <div className="w-12 h-12 rounded-lg bg-gold-500 flex items-center justify-center font-bold text-forest-950 text-xl">
-            SP
-          </div>
-          <div className="text-left">
-            <div className="font-display font-bold text-lg text-cream-50">SIPEDES</div>
-            <div className="text-[10px] text-cream-300">Sistem Informasi & Pelayanan Desa</div>
-          </div>
-        </Link>
-
         <div className="card p-8">
           <h1 className="text-2xl font-bold text-forest-900 mb-1">Ganti Password Awal</h1>
           <p className="text-sm text-forest-600 mb-6">
@@ -135,11 +123,7 @@ export function ForceChangePasswordPage() {
             </button>
           </form>
         </div>
-
-        <p className="text-center text-cream-300 text-xs mt-6">
-          <Link to="/" className="hover:text-gold-300">&larr; Kembali ke Beranda</Link>
-        </p>
       </div>
-    </div>
+    </section>
   );
 }

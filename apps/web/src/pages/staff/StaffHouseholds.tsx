@@ -430,7 +430,7 @@ export function StaffHouseholds() {
                 value={form.dusun}
                 onChange={(e) => setForm({ ...form, dusun: e.target.value })}
                 className="input"
-                placeholder="Cibadak"
+                placeholder="Bakung Kidul"
               />
             </div>
           </div>

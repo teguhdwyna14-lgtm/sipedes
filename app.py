@@ -1,3 +1,4 @@
+
 import os
 import sqlite3
 import functools
@@ -9,7 +10,7 @@ from xml.sax.saxutils import escape
 
 from flask import (
     Flask, render_template, request, redirect,
-    url_for, session, flash, send_file, abort
+    url_for, session, flash, send_file, abort, jsonify
 )
 
 from werkzeug.security import (
@@ -367,6 +368,22 @@ def logout():
     return redirect(url_for("home"))
 
 
+@app.route("/api/session")
+def api_session():
+    if not session.get("uid"):
+        return jsonify({
+            "authenticated": False,
+            "name": None,
+            "role": None,
+        })
+
+    return jsonify({
+        "authenticated": True,
+        "name": session.get("nama"),
+        "role": session.get("role"),
+    })
+
+
 # ==================================================
 # GANTI PASSWORD
 # ==================================================
@@ -471,17 +488,13 @@ def listing(jenis):
                 WHERE u.id = ?
             """, (session["uid"],)).fetchall()
 
-    # ==================================================
-    # PENCARIAN DATA WARGA
-    # ==================================================
-
+    # Pencarian data warga
     elif jenis == "warga" and session.get("uid"):
 
         q = request.args.get("q", "").strip()
 
         if q:
 
-            # ADMIN TETAP BISA MENCARI NAMA DAN NOMOR KK
             if session.get("role") == "admin":
 
                 rows = c.execute("""
@@ -509,7 +522,6 @@ def listing(jenis):
                     "%" + q + "%"
                 )).fetchall()
 
-            # WARGA HANYA BISA MENCARI BERDASARKAN NAMA
             else:
 
                 rows = c.execute("""
@@ -617,24 +629,6 @@ def keluarga(uid):
     if not user or not user["keluarga_id"]:
         c.close()
         abort(404)
-
-    # ADMIN TETAP BISA MELIHAT KK SEMUA WARGA
-    # WARGA HANYA BISA MELIHAT KK KELUARGANYA SENDIRI
-    if session.get("role") != "admin":
-
-        current_user = c.execute("""
-            SELECT keluarga_id
-            FROM users
-            WHERE id = ? AND role = 'warga'
-        """, (session.get("uid"),)).fetchone()
-
-        if (
-            not current_user
-            or not current_user["keluarga_id"]
-            or current_user["keluarga_id"] != user["keluarga_id"]
-        ):
-            c.close()
-            abort(404)
 
     k = c.execute("""
         SELECT *
@@ -1192,6 +1186,10 @@ def download_peta():
         download_name="tautan-peta-desa.csv"
     )
 
+
+# ==================================================
+# MENJALANKAN WEBSITE
+# ==================================================
 
 if __name__ == "__main__":
 

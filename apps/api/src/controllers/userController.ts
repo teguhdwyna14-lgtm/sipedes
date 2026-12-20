@@ -4,6 +4,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { userRepository } from '../repositories/userRepository';
 import { residentRepository } from '../repositories/residentRepository';
+import { roleRepository } from '../repositories/roleRepository';
 import { getDb } from '../db/connection';
 import { ok, fail, notFound, paginated } from '../utils/response';
 import { asyncHandler } from '../middleware/error';
@@ -20,7 +21,31 @@ const updateRoleSchema = z.object({
   role: z.enum(['warga', 'petugas', 'admin']),
 });
 
+const updateOperationalRolesSchema = z.object({
+  roles: z.array(z.enum([
+    'super_admin',
+    'kepala_desa',
+    'sekretaris_desa',
+    'kasi_pemerintahan',
+    'kasi_kesejahteraan',
+    'kaur_keuangan',
+    'kaur_perencanaan',
+    'operator_desa',
+    'warga',
+  ])).min(1),
+});
+
 export const userController = {
+  listRoles: asyncHandler(async (_req: Request, res: Response) => {
+    const roles = await roleRepository.listRoles();
+    return ok(res, roles, 'OK');
+  }),
+
+  listPermissions: asyncHandler(async (_req: Request, res: Response) => {
+    const permissions = await roleRepository.listPermissions();
+    return ok(res, permissions, 'OK');
+  }),
+
   // List semua user (staff) dengan filter
   list: asyncHandler(async (req: Request, res: Response) => {
     const { page, limit } = parsePagination(req.query as Record<string, unknown>);
@@ -42,7 +67,9 @@ export const userController = {
     if (!user) return notFound(res, 'Pengguna tidak ditemukan');
     // Sertakan profil resident jika ada
     const resident = await residentRepository.findByUserId(id);
-    return ok(res, { ...user, resident }, 'OK');
+    const roles = await roleRepository.getRolesForUser(id);
+    const permissions = await roleRepository.getPermissionsForUser(id);
+    return ok(res, { ...user, roles, permissions, resident }, 'OK');
   }),
 
   // Update status user (admin)
@@ -131,6 +158,30 @@ export const userController = {
 
     const updated = await userRepository.findPublicById(id);
     return ok(res, updated, 'Peran pengguna berhasil diperbarui');
+  }),
+
+  updateOperationalRoles: asyncHandler(async (req: Request, res: Response) => {
+    const id = parseInt(req.params.id, 10);
+    if (Number.isNaN(id)) return fail(res, 'ID tidak valid', 422);
+    const existing = await userRepository.findById(id);
+    if (!existing) return notFound(res, 'Pengguna tidak ditemukan');
+    const parsed = updateOperationalRolesSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return fail(res, 'Validasi gagal', 422, formatZodErrors(parsed.error));
+    }
+    await roleRepository.replaceUserRoles(id, parsed.data.roles);
+    const roles = await roleRepository.getRolesForUser(id);
+    const permissions = await roleRepository.getPermissionsForUser(id);
+    await logActivity({
+      userId: req.user!.sub,
+      action: 'UPDATE_USER_OPERATIONAL_ROLES',
+      entity: 'users',
+      entityId: id,
+      description: `Mengubah role operasional pengguna ${existing.email}: ${roles.join(', ')}`,
+      ipAddress: req.ip ?? null,
+      userAgent: req.headers['user-agent'] ?? null,
+    });
+    return ok(res, { roles, permissions }, 'Role operasional berhasil diperbarui');
   }),
 
   // Hapus user (admin) - cegah hapus diri sendiri

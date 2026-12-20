@@ -12,6 +12,10 @@ interface AuthState {
   isStaff: boolean;
   isAdmin: boolean;
   isWarga: boolean;
+  operationalRoles: string[];
+  permissions: string[];
+  hasPermission: (permission: string) => boolean;
+  hasOperationalRole: (...roles: string[]) => boolean;
   /** True bila user wajib ganti password awal (login pertama) */
   mustChangePassword: boolean;
   setAuth: (data: AuthResponse) => void;
@@ -30,6 +34,16 @@ export const useAuthStore = create<AuthState>()(
       isStaff: false,
       isAdmin: false,
       isWarga: false,
+      operationalRoles: [],
+      permissions: [],
+      hasPermission: (permission) => {
+        const state = get();
+        return state.permissions.includes('*') || state.permissions.includes(permission);
+      },
+      hasOperationalRole: (...roles) => {
+        const state = get();
+        return roles.some((role) => state.operationalRoles.includes(role));
+      },
       mustChangePassword: false,
       setAuth: (data) => {
         set({
@@ -39,6 +53,8 @@ export const useAuthStore = create<AuthState>()(
           isStaff: data.user.role === 'petugas' || data.user.role === 'admin',
           isAdmin: data.user.role === 'admin',
           isWarga: data.user.role === 'warga',
+          operationalRoles: data.user.roles ?? [],
+          permissions: data.user.permissions ?? (data.user.role === 'admin' ? ['*'] : []),
           mustChangePassword: data.mustChangePassword ?? false,
         });
       },
@@ -57,6 +73,8 @@ export const useAuthStore = create<AuthState>()(
           isStaff: false,
           isAdmin: false,
           isWarga: false,
+          operationalRoles: [],
+          permissions: [],
           mustChangePassword: false,
         });
       },
@@ -75,6 +93,8 @@ export const useAuthStore = create<AuthState>()(
               isStaff: user.role === 'petugas' || user.role === 'admin',
               isAdmin: user.role === 'admin',
               isWarga: user.role === 'warga',
+              operationalRoles: user.roles ?? [],
+              permissions: user.permissions ?? (user.role === 'admin' ? ['*'] : []),
               mustChangePassword: mustChangePassword ?? false,
             });
             // simpan resident untuk komponen lain

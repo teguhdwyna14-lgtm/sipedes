@@ -5,7 +5,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { api } from '../../lib/api';
 import { useToastStore } from '../../store/toastStore';
-import { ToastContainer } from '../../components/ui/ToastContainer';
 
 interface RegisterForm {
   email: string;
@@ -103,19 +102,8 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-forest-800 to-forest-950 py-10 px-4">
-      <ToastContainer />
+    <section className="container-app py-8 sm:py-10">
       <div className="max-w-2xl mx-auto">
-        <Link to="/" className="flex items-center justify-center gap-3 mb-6">
-          <div className="w-12 h-12 rounded-lg bg-gold-500 flex items-center justify-center font-bold text-forest-950 text-xl">
-            SP
-          </div>
-          <div className="text-left">
-            <div className="font-display font-bold text-lg text-cream-50">SIPEDES</div>
-            <div className="text-[10px] text-cream-300">Sistem Informasi & Pelayanan Desa</div>
-          </div>
-        </Link>
-
         <div className="card p-6 sm:p-8">
           <h1 className="text-2xl font-bold text-forest-900 mb-1">Daftar Akun Warga</h1>
           <p className="text-sm text-forest-600 mb-4">Buat akun untuk mengakses layanan online desa.</p>
@@ -293,11 +281,7 @@ export function RegisterPage() {
             </Link>
           </p>
         </div>
-
-        <p className="text-center text-cream-300 text-xs mt-6">
-          <Link to="/" className="hover:text-gold-300">&larr; Kembali ke Beranda</Link>
-        </p>
       </div>
-    </div>
+    </section>
   );
 }

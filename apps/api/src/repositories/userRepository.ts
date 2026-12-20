@@ -185,12 +185,14 @@ export const userRepository = {
   },
 };
 
-export function rowToUser(row: UserPublicRow): User {
+export function rowToUser(row: UserPublicRow, roles: string[] = [], permissions: string[] = []): User {
   return {
     id: row.id,
     email: row.email,
     fullName: row.full_name,
     role: row.role,
+    roles: roles as User['roles'],
+    permissions,
     status: row.status,
     phone: row.phone,
     avatarUrl: row.avatar_url,

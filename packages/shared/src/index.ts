@@ -6,6 +6,17 @@
 // ---------- Peran & Status ----------
 export type UserRole = 'warga' | 'petugas' | 'admin';
 
+export type OperationalRole =
+  | 'super_admin'
+  | 'kepala_desa'
+  | 'sekretaris_desa'
+  | 'kasi_pemerintahan'
+  | 'kasi_kesejahteraan'
+  | 'kaur_keuangan'
+  | 'kaur_perencanaan'
+  | 'operator_desa'
+  | 'warga';
+
 export type UserStatus = 'pending' | 'active' | 'rejected' | 'disabled';
 
 export type AuthRole = 'visitor' | 'warga' | 'petugas' | 'admin';
@@ -16,6 +27,8 @@ export interface User {
   email: string;
   fullName: string;
   role: UserRole;
+  roles?: OperationalRole[];
+  permissions?: string[];
   status: UserStatus;
   phone?: string | null;
   avatarUrl?: string | null;

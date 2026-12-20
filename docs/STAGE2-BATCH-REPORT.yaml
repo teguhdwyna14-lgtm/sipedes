@@ -1,0 +1,38 @@
+batch_id: stage2-rbac
+status: completed
+source_root: G:\Downloads\Compressed\sipedes-main\sipedes
+tasks:
+  total: 8
+  passed: 8
+  failed: 0
+  skipped: 0
+build:
+  api: PASS
+  web: PASS
+tests:
+  api_integration:
+    total: 34
+    passed: 34
+    failed: 0
+  web_placeholder:
+    status: PASS
+required_endpoints:
+  - method: GET
+    path: /api/v1/users/roles
+    status: implemented
+  - method: GET
+    path: /api/v1/users/permissions
+    status: implemented
+  - method: PATCH
+    path: /api/v1/users/:id/operational-roles
+    status: implemented
+endpoint_probes:
+  - method: GET
+    path: /health
+    status: 200
+    result: PASS
+warnings:
+  - severity: MEDIUM
+    message: "npm audit melaporkan 11 vulnerability pada API dan 4 pada web; audit dependency perlu ditangani sebelum produksi."
+  - severity: MEDIUM
+    message: "Web bundle menghasilkan warning chunk lebih dari 500 kB."

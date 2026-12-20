@@ -71,9 +71,9 @@ export function StaffDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-gradient-to-r from-forest-700 to-forest-800 text-cream-50 rounded-xl p-6 shadow-card">
+      <div className="rounded-[18px] border border-forest-200 bg-forest-50 p-6 text-forest-900">
         <h1 className="text-2xl font-bold">Selamat datang, {user?.fullName}</h1>
-        <p className="text-cream-200 text-sm mt-2 capitalize">Anda login sebagai {user?.role} desa.</p>
+        <p className="mt-2 text-sm capitalize text-forest-700">Anda login sebagai {user?.role} desa.</p>
       </div>
 
       {/* Statistik */}

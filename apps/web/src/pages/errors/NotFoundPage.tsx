@@ -4,12 +4,11 @@ import { Link } from 'react-router-dom';
 
 export function NotFoundPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-forest-800 to-forest-950 p-4">
-      <div className="text-center max-w-md">
-        <div className="text-9xl font-bold text-gold-500 mb-4">404</div>
-        <div className="w-24 h-1 bg-gold-500 mx-auto mb-6" />
-        <h1 className="text-2xl font-bold text-cream-50 mb-3">Halaman Tidak Ditemukan</h1>
-        <p className="text-cream-300 mb-8">
+    <section className="container-app flex min-h-[65vh] items-center justify-center py-10">
+      <div className="card max-w-md p-8 text-center">
+        <div className="mb-4 text-7xl font-bold text-forest-500">404</div>
+        <h1 className="mb-3 text-2xl font-bold text-forest-900">Halaman Tidak Ditemukan</h1>
+        <p className="mb-8 text-cream-700">
           Maaf, halaman yang Anda cari tidak tersedia atau telah dipindahkan.
         </p>
         <Link to="/" className="btn-gold">
@@ -19,6 +18,6 @@ export function NotFoundPage() {
           Kembali ke Beranda
         </Link>
       </div>
-    </div>
+    </section>
   );
 }

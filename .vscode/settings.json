@@ -14,5 +14,8 @@
   "[jinja2]": { "editor.formatOnSave": false },
   "tailwindCSS.includePatterns": ["apps/web/**/*.{ts,tsx,css}"],
   "typescript.tsdk": "node_modules/typescript/lib",
-  "python.terminal.useEnvFile": true
+  "python.terminal.useEnvFile": true,
+  "files.readonlyInclude": {
+    "{**/.c4z/.extsrcs/*.PROTSYM.cbl,**/.c4z/.extsrcs/*.PROTSYM.listing}": true
+  }
 }

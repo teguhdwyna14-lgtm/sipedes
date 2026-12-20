@@ -48,14 +48,14 @@ export function WargaDashboard() {
   return (
     <div className="space-y-6">
       {/* Greeting */}
-      <div className="bg-gradient-to-r from-forest-700 to-forest-800 text-cream-50 rounded-xl p-6 shadow-card">
+      <div className="rounded-[18px] border border-forest-200 bg-forest-50 p-6 text-forest-900">
         <h1 className="text-2xl font-bold">Halo, {user?.fullName}</h1>
         <div className="flex items-center gap-3 mt-2">
-          <span className="text-sm text-cream-200">Status akun:</span>
+          <span className="text-sm text-forest-700">Status akun:</span>
           <span className={getStatusBadgeClass(user?.status ?? 'pending')}>{statusLabel(user?.status ?? 'pending')}</span>
         </div>
         {user?.status === 'pending' && (
-          <p className="text-sm text-gold-300 mt-3">
+          <p className="mt-3 text-sm text-forest-800">
             Akun Anda sedang menunggu verifikasi petugas. Beberapa layanan mungkin belum tersedia.
           </p>
         )}

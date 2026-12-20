@@ -22,6 +22,9 @@ CREATE TABLE IF NOT EXISTS households (
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (head_resident_id) REFERENCES resident_profiles(id) ON DELETE SET NULL
 );
+
+ALTER TABLE households ADD COLUMN dusun TEXT;
+ALTER TABLE households ADD COLUMN notes TEXT;
 CREATE INDEX IF NOT EXISTS idx_household_rt_rw ON households(rt, rw);
 CREATE INDEX IF NOT EXISTS idx_household_dusun ON households(dusun);
 
@@ -38,6 +41,11 @@ CREATE TABLE IF NOT EXISTS household_members (
   FOREIGN KEY (household_id) REFERENCES households(id) ON DELETE CASCADE,
   FOREIGN KEY (resident_id) REFERENCES resident_profiles(id) ON DELETE CASCADE
 );
+ALTER TABLE household_members ADD COLUMN role TEXT NOT NULL DEFAULT 'lainnya';
+ALTER TABLE household_members ADD COLUMN is_head INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE household_members ADD COLUMN relationship TEXT NOT NULL DEFAULT 'lainnya';
+ALTER TABLE household_members ADD COLUMN created_at TEXT NOT NULL DEFAULT (datetime('now'));
+ALTER TABLE household_members ADD COLUMN updated_at TEXT NOT NULL DEFAULT (datetime('now'));
 CREATE INDEX IF NOT EXISTS idx_hm_household ON household_members(household_id);
 CREATE INDEX IF NOT EXISTS idx_hm_resident ON household_members(resident_id);
 
@@ -59,6 +67,11 @@ CREATE TABLE IF NOT EXISTS business_categories (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+ALTER TABLE business_categories ADD COLUMN active INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE business_categories ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE business_categories ADD COLUMN slug TEXT NOT NULL DEFAULT '';
+ALTER TABLE business_categories ADD COLUMN icon TEXT;
+ALTER TABLE business_categories ADD COLUMN description TEXT;
 CREATE INDEX IF NOT EXISTS idx_bizcat_active ON business_categories(active);
 CREATE INDEX IF NOT EXISTS idx_bizcat_sort ON business_categories(sort_order);
 
@@ -87,6 +100,12 @@ CREATE TABLE IF NOT EXISTS resident_businesses (
   FOREIGN KEY (category_id) REFERENCES business_categories(id) ON DELETE RESTRICT,
   FOREIGN KEY (approved_by_id) REFERENCES users(id) ON DELETE SET NULL
 );
+ALTER TABLE resident_businesses ADD COLUMN whatsapp_published INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE resident_businesses ADD COLUMN rt TEXT;
+ALTER TABLE resident_businesses ADD COLUMN rw TEXT;
+ALTER TABLE resident_businesses ADD COLUMN rejection_note TEXT;
+ALTER TABLE resident_businesses ADD COLUMN approved_by_id INTEGER;
+ALTER TABLE resident_businesses ADD COLUMN approved_at TEXT;
 CREATE INDEX IF NOT EXISTS idx_biz_status ON resident_businesses(status);
 CREATE INDEX IF NOT EXISTS idx_biz_owner ON resident_businesses(owner_id);
 CREATE INDEX IF NOT EXISTS idx_biz_category ON resident_businesses(category_id);
@@ -108,6 +127,8 @@ CREATE TABLE IF NOT EXISTS map_locations (
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (linked_business_id) REFERENCES resident_businesses(id) ON DELETE SET NULL
 );
+ALTER TABLE map_locations ADD COLUMN type TEXT NOT NULL DEFAULT 'lainnya';
+ALTER TABLE map_locations ADD COLUMN active INTEGER NOT NULL DEFAULT 1;
 CREATE INDEX IF NOT EXISTS idx_map_type ON map_locations(type);
 CREATE INDEX IF NOT EXISTS idx_map_active ON map_locations(active);
 

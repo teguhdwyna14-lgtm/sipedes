@@ -329,7 +329,7 @@ export function WargaBusinessForm() {
               value={form.longitude}
               onChange={(e) => setForm({ ...form, longitude: e.target.value })}
               className={cn('input', errors.longitude && 'input-error')}
-              placeholder="106.800000"
+              placeholder="108.484700"
             />
             {errors.longitude && <p className="error-text">{errors.longitude}</p>}
           </div>

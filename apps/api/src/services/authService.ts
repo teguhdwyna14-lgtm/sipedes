@@ -4,6 +4,7 @@ import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import { userRepository, rowToUser, mustChangePassword } from '../repositories/userRepository';
 import { residentRepository } from '../repositories/residentRepository';
+import { roleRepository } from '../repositories/roleRepository';
 import { hashPassword, comparePassword, signToken } from '../utils/auth';
 import { emailSchema, passwordSchema, fullNameSchema, phoneSchema, nikSchema, kkSchema, rtRwSchema, formatZodErrors } from '../validators/common';
 import { config } from '../config/env';
@@ -95,11 +96,16 @@ export const authService = {
 
     const userRow = await userRepository.findPublicById(userId);
     if (!userRow) throw new Error('Gagal membuat pengguna');
-    const user = rowToUser(userRow);
+    await roleRepository.replaceUserRoles(userId, ['warga']);
+    const roles = await roleRepository.getRolesForUser(userId);
+    const permissions = await roleRepository.getPermissionsForUser(userId);
+    const user = rowToUser(userRow, roles, permissions);
     const token = signToken({
       sub: userId,
       email: user.email,
       role: user.role,
+      roles,
+      permissions,
       status: user.status,
     });
     return { user, token };
@@ -134,11 +140,15 @@ export const authService = {
     await userRepository.updateLastLogin(user.id);
     const publicRow = await userRepository.findPublicById(user.id);
     if (!publicRow) throw new Error('Gagal memuat data pengguna');
-    const publicUser = rowToUser(publicRow);
+    const roles = await roleRepository.getRolesForUser(user.id);
+    const permissions = await roleRepository.getPermissionsForUser(user.id);
+    const publicUser = rowToUser(publicRow, roles, permissions);
     const token = signToken({
       sub: user.id,
       email: user.email,
       role: user.role,
+      roles,
+      permissions,
       status: user.status,
     });
     return {
@@ -171,11 +181,15 @@ export const authService = {
     await userRepository.updateLastLogin(user.id);
     const publicRow = await userRepository.findPublicById(user.id);
     if (!publicRow) throw new Error('Gagal memuat data pengguna');
-    const publicUser = rowToUser(publicRow);
+    const roles = await roleRepository.getRolesForUser(user.id);
+    const permissions = await roleRepository.getPermissionsForUser(user.id);
+    const publicUser = rowToUser(publicRow, roles, permissions);
     const token = signToken({
       sub: user.id,
       email: user.email,
       role: user.role,
+      roles,
+      permissions,
       status: user.status,
     });
     return {
@@ -190,14 +204,18 @@ export const authService = {
     const userRow = await userRepository.findPublicById(userId);
     if (!userRow) throw Object.assign(new Error('Pengguna tidak ditemukan'), { status: 404 });
     const resident = await residentRepository.findByUserId(userId);
-    return { user: rowToUser(userRow), resident, mustChangePassword: mustChangePassword(userRow) };
+    const roles = await roleRepository.getRolesForUser(userId);
+    const permissions = await roleRepository.getPermissionsForUser(userId);
+    return { user: rowToUser(userRow, roles, permissions), resident, mustChangePassword: mustChangePassword(userRow) };
   },
 
   async updateProfile(userId: number, params: { fullName?: string; phone?: string | null; avatarUrl?: string | null }): Promise<User> {
     await userRepository.updateProfile(userId, params);
     const row = await userRepository.findPublicById(userId);
     if (!row) throw new Error('Pengguna tidak ditemukan');
-    return rowToUser(row);
+    const roles = await roleRepository.getRolesForUser(userId);
+    const permissions = await roleRepository.getPermissionsForUser(userId);
+    return rowToUser(row, roles, permissions);
   },
 
   async changePassword(userId: number, oldPassword: string, newPassword: string): Promise<void> {

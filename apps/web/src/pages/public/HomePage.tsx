@@ -1,195 +1,258 @@
-// Halaman Beranda publik
-
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import axios from 'axios';
 import { api } from '../../lib/api';
-import type { News, Announcement, ServiceType, VillageSettings } from '@sipedes/shared';
-import { LoadingState, EmptyState } from '../../components/ui';
+import type { News, Announcement, ServiceType } from '@sipedes/shared';
+import { EmptyState, ErrorState, LoadingState } from '../../components/ui';
 import { useVillageSettings } from '../../hooks/useVillageSettings';
 import { formatRelative, truncate } from '../../lib/utils';
 
 export function HomePage() {
   const { settings } = useVillageSettings();
+  const villageName = settings?.village_name?.replace(/^Desa\s+/i, '') || 'Bakung Kidul';
   const [news, setNews] = useState<News[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [services, setServices] = useState<ServiceType[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    Promise.all([
-      api.get('/public/news', { params: { limit: 3 } }),
-      api.get('/public/announcements', { params: { limit: 3 } }),
-      api.get('/public/service-types', { params: { limit: 6 } }),
-    ])
-      .then(([newsRes, annRes, svcRes]) => {
-        setNews(newsRes.data.data?.items ?? []);
-        setAnnouncements(annRes.data.data?.items ?? []);
-        setServices(svcRes.data.data?.items ?? []);
-      })
-      .catch(() => { /* silent */ })
-      .finally(() => setLoading(false));
+  const loadContent = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [newsRes, announcementsRes, servicesRes] = await Promise.all([
+        api.get('/public/news', { params: { limit: 3 } }),
+        api.get('/public/announcements', { params: { limit: 3 } }),
+        api.get('/public/service-types', { params: { limit: 6 } }),
+      ]);
+
+      if (!newsRes.data.success || !announcementsRes.data.success || !servicesRes.data.success) {
+        throw new Error('Informasi portal belum dapat dimuat.');
+      }
+
+      setNews(newsRes.data.data?.items ?? []);
+      setAnnouncements(announcementsRes.data.data?.items ?? []);
+      setServices(servicesRes.data.data?.items ?? []);
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        setError(err.response?.data?.message ?? err.message);
+      } else if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Informasi portal belum dapat dimuat.');
+      }
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  if (loading) return <LoadingState />;
+  useEffect(() => {
+    loadContent();
+  }, [loadContent]);
 
   return (
     <div>
-      {/* Hero Section */}
-      <section className="relative bg-forest-800 text-cream-50 overflow-hidden">
-        <div className="absolute inset-0 bg-batik-pattern opacity-30" />
-        <div className="absolute inset-0 bg-gradient-to-br from-forest-900/80 to-forest-700/40" />
-        <div className="container-app relative py-20 sm:py-28">
+      <section className="home-hero relative isolate overflow-hidden bg-[#18271b] text-white">
+        <img
+          src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=2000"
+          alt=""
+          width={2000}
+          height={1333}
+          {...{ fetchpriority: 'high' }}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <div className="home-hero-overlay absolute inset-0" />
+        <div className="home-hero-inner container-app relative flex items-end justify-between gap-8">
           <div className="max-w-3xl">
-            <div className="inline-block px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 text-xs font-semibold mb-4 border border-gold-500/30">
-              Selamat Datang di Portal Resmi
-            </div>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-4">
-              Pemerintah Desa {settings?.village_name ?? 'Sukamaju'}
+            <span className="text-xs font-extrabold uppercase tracking-[0.16em]">Portal Digital Desa</span>
+            <h1 className="my-5 text-4xl font-extrabold leading-tight sm:text-5xl lg:text-7xl">
+              Desa Tumbuh,<br />
+              Warga Terhubung,<br />
+              Masa Depan Maju.
             </h1>
-            <p className="text-lg sm:text-xl text-cream-200 mb-8 leading-relaxed">
-              {settings?.regency}, {settings?.province}. Sistem Informasi dan Pelayanan Desa (SIPEDES) menyediakan layanan publik yang cepat, transparan, dan akuntabel bagi seluruh warga.
+            <p className="max-w-xl text-base leading-7 text-white sm:text-lg">
+              Informasi, pelayanan administrasi, kabar kegiatan, dan ruang aspirasi warga Desa {villageName} dalam satu portal.
             </p>
-            <div className="flex flex-wrap gap-3">
-              <Link to="/layanan" className="btn-gold">
-                Layanan Surat Online
-              </Link>
-              <Link to="/register" className="btn-outline border-cream-200 text-cream-50 hover:bg-cream-50 hover:text-forest-800">
-                Daftar Akun Warga
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link to="/layanan" className="btn-gold">Jelajahi Layanan</Link>
+              <Link to="/peta" className="inline-flex min-h-11 items-center px-3 font-semibold text-white underline decoration-white/60 underline-offset-4 hover:decoration-white">
+                Lihat Peta Desa
               </Link>
             </div>
           </div>
+
+          <aside className="hidden max-w-xs flex-shrink-0 rounded-2xl border border-white/30 bg-[#182a1bcc] p-7 text-white backdrop-blur-md lg:block">
+            <span className="text-xs font-extrabold uppercase tracking-wide">Layanan Warga</span>
+            <h2 className="my-3 text-3xl font-bold leading-tight">Lebih dekat.<br />Lebih mudah.</h2>
+            <p className="text-sm leading-6 text-white/90">
+              Pengajuan surat dan informasi desa tanpa harus mencari informasi dari banyak tempat.
+            </p>
+          </aside>
         </div>
       </section>
 
-      {/* Statistics */}
-      <section className="bg-cream-100 border-y border-cream-200">
-        <div className="container-app py-10">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div>
-              <div className="text-3xl font-bold text-forest-700">5+</div>
-              <div className="text-sm text-forest-600 mt-1">Jenis Layanan Surat</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-forest-700">800+</div>
-              <div className="text-sm text-forest-600 mt-1">Kepala Keluarga</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-forest-700">5,2</div>
-              <div className="text-sm text-forest-600 mt-1">km² Luas Wilayah</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-forest-700">4</div>
-              <div className="text-sm text-forest-600 mt-1">Dusun</div>
-            </div>
-          </div>
-        </div>
+      <section className="flex flex-wrap justify-around gap-x-8 gap-y-3 bg-[#19271d] px-5 py-7 text-sm font-bold text-[#e5eee4]">
+        <span>Pelayanan Terintegrasi</span>
+        <span>Informasi Terkini</span>
+        <span>Aspirasi Warga</span>
+        <span>Ekonomi Lokal</span>
       </section>
 
-      {/* Pengumuman terbaru */}
       {announcements.length > 0 && (
-        <section className="container-app py-12">
-          <div className="bg-gold-50 border border-gold-200 rounded-xl p-6">
-            <div className="flex items-center gap-2 mb-4">
-              <svg className="w-5 h-5 text-gold-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
-              </svg>
-              <h2 className="text-xl font-bold text-gold-900">Pengumuman Terkini</h2>
+        <section className="container-app py-8">
+          <div className="rounded-2xl border border-forest-200 bg-forest-50 p-5 sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-xl font-bold text-forest-900">Pengumuman Terkini</h2>
+              <Link to="/pengumuman" className="inline-flex min-h-11 items-center font-bold text-forest-700 hover:text-forest-900">
+                Semua pengumuman
+              </Link>
             </div>
-            <div className="space-y-3">
-              {announcements.map((a) => (
-                <div key={a.id} className="flex items-start gap-3 bg-white/60 rounded-lg p-3">
-                  {a.pinned && <span className="badge-gold flex-shrink-0">Disematkan</span>}
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-forest-900">{a.title}</h3>
-                    <p className="text-sm text-forest-600 mt-0.5">{truncate(a.content, 120)}</p>
-                    <p className="text-xs text-forest-500 mt-1">{formatRelative(a.publishedAt ?? a.createdAt)}</p>
-                  </div>
-                </div>
+            <div className="grid gap-3 md:grid-cols-2">
+              {announcements.slice(0, 2).map((announcement) => (
+                <article key={announcement.id} className="rounded-xl bg-white p-4">
+                  <h3 className="font-bold text-forest-900">{announcement.title}</h3>
+                  <p className="mt-1 text-sm leading-6 text-cream-700">{truncate(announcement.content, 150)}</p>
+                  <p className="mt-2 text-xs text-cream-600">{formatRelative(announcement.publishedAt ?? announcement.createdAt)}</p>
+                </article>
               ))}
             </div>
           </div>
         </section>
       )}
 
-      {/* Berita & Layanan */}
-      <section className="container-app pb-16">
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Berita terbaru */}
-          <div className="lg:col-span-2">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="section-title">Berita Desa</h2>
-              <Link to="/berita" className="text-sm font-semibold text-forest-700 hover:text-forest-900">
-                Lihat semua &rarr;
-              </Link>
-            </div>
-            {news.length === 0 ? (
-              <EmptyState title="Belum ada berita" />
-            ) : (
-              <div className="grid sm:grid-cols-2 gap-6">
-                {news.map((n) => (
-                  <Link
-                    key={n.id}
-                    to={`/berita/${n.slug}`}
-                    className="card card-hover group"
-                  >
-                    <div className="aspect-video bg-gradient-to-br from-forest-200 to-cream-200 flex items-center justify-center">
-                      {n.imageUrl ? (
-                        <img src={n.imageUrl} alt={n.title} className="w-full h-full object-cover" />
-                      ) : (
-                        <svg className="w-12 h-12 text-forest-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                        </svg>
-                      )}
-                    </div>
-                    <div className="p-4">
-                      {n.category && <span className="badge-gold mb-2">{n.category}</span>}
-                      <h3 className="font-semibold text-forest-900 group-hover:text-forest-700 transition-colors line-clamp-2">
-                        {n.title}
-                      </h3>
-                      <p className="text-sm text-forest-600 mt-2 line-clamp-2">{n.excerpt}</p>
-                      <p className="text-xs text-forest-500 mt-3">{formatRelative(n.publishedAt ?? n.createdAt)}</p>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
+      <section className="container-app py-12 sm:py-16">
+        <div className="section-heading mx-auto mb-9 max-w-2xl text-center">
+          <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-forest-600">Jelajahi Portal</span>
+          <h2 className="mt-3 text-3xl font-bold leading-tight text-forest-900 sm:text-5xl">
+            Semua kebutuhan desa,<br /><span className="text-cream-600">dalam satu tempat.</span>
+          </h2>
+        </div>
 
-          {/* Layanan surat */}
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="section-title">Layanan Surat</h2>
+        <div className="home-feature-grid">
+          <Link to="/layanan" className="home-feature home-feature--tall">
+            <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=1100" alt="" width={1100} height={1400} loading="lazy" decoding="async" />
+            <div className="home-feature-copy">
+              <small>01 / ADMINISTRASI</small>
+              <h3>Pelayanan Surat</h3>
+              <p>Ajukan kebutuhan administrasi desa dengan akun warga.</p>
+              <span className="text-xs font-bold">Lihat layanan</span>
             </div>
-            <div className="card divide-y divide-cream-100">
-              {services.length === 0 ? (
-                <EmptyState title="Belum ada layanan" />
-              ) : (
-                services.map((s) => (
-                  <Link
-                    key={s.id}
-                    to="/layanan"
-                    className="flex items-center gap-3 p-4 hover:bg-cream-50 transition-colors"
-                  >
-                    <div className="w-10 h-10 rounded-lg bg-forest-100 flex items-center justify-center flex-shrink-0">
-                      <svg className="w-5 h-5 text-forest-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                      </svg>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-semibold text-forest-900 text-sm">{s.name}</div>
-                      <div className="text-xs text-forest-600">Kode: {s.code}</div>
-                    </div>
-                    <svg className="w-4 h-4 text-forest-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
+          </Link>
+          <Link to="/berita" className="home-feature home-feature--wide">
+            <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1100" alt="" width={1100} height={700} loading="lazy" decoding="async" />
+            <div className="home-feature-copy">
+              <small>02 / KABAR DESA</small>
+              <h3>{news[0]?.title ?? 'Berita & Kegiatan'}</h3>
+              <span className="text-xs font-bold">Baca kabar terbaru</span>
+            </div>
+          </Link>
+          <Link to="/pengumuman" className="home-feature">
+            <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=700" alt="" width={700} height={500} loading="lazy" decoding="async" />
+            <div className="home-feature-copy">
+              <small>03 / INFORMASI</small>
+              <h3>Pengumuman Desa</h3>
+              <span className="text-xs font-bold">Lihat informasi</span>
+            </div>
+          </Link>
+          <Link to="/jasa-usaha" className="home-feature">
+            <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=700" alt="" width={700} height={500} loading="lazy" decoding="async" />
+            <div className="home-feature-copy">
+              <small>04 / USAHA WARGA</small>
+              <h3>Jasa & Usaha Lokal</h3>
+              <span className="text-xs font-bold">Temukan usaha warga</span>
+            </div>
+          </Link>
+        </div>
+      </section>
+
+      <section className="container-app pb-12 sm:pb-16">
+        <div className="section-heading mx-auto mb-8 max-w-2xl text-center">
+          <span className="text-xs font-extrabold uppercase tracking-[0.16em] text-forest-600">Akses Cepat</span>
+          <h2 className="mt-3 text-3xl font-bold leading-tight text-forest-900 sm:text-4xl">
+            Kenali desamu, <span className="text-cream-600">dukung sesama.</span>
+          </h2>
+        </div>
+        <div className="quick-link-grid">
+          <Link to="/jasa-usaha" className="quick-link">
+            <b className="text-base text-forest-900">Jasa & Usaha Warga</b>
+            <p className="mt-2 text-sm leading-6 text-cream-700">Temukan bengkel, jasa, dan usaha lokal.</p>
+          </Link>
+          <Link to="/pengumuman" className="quick-link">
+            <b className="text-base text-forest-900">Pengumuman</b>
+            <p className="mt-2 text-sm leading-6 text-cream-700">Agenda dan informasi penting desa.</p>
+          </Link>
+          <Link to="/profil" className="quick-link">
+            <b className="text-base text-forest-900">Profil Desa</b>
+            <p className="mt-2 text-sm leading-6 text-cream-700">Kenali wilayah dan pemerintahan desa.</p>
+          </Link>
+          <Link to="/peta" className="quick-link">
+            <b className="text-base text-forest-900">Peta Desa</b>
+            <p className="mt-2 text-sm leading-6 text-cream-700">Lihat lokasi dan informasi wilayah desa.</p>
+          </Link>
+        </div>
+      </section>
+
+      <section className="bg-cream-100 py-12 sm:py-16">
+        <div className="container-app">
+          {loading ? (
+            <LoadingState message="Memuat berita dan layanan..." />
+          ) : error ? (
+            <ErrorState message={error} onRetry={loadContent} />
+          ) : (
+            <div className="grid gap-10 lg:grid-cols-[1.4fr_0.8fr]">
+              <div>
+                <div className="mb-6 flex items-center justify-between gap-3">
+                  <h2 className="section-title">Berita Desa</h2>
+                  <Link to="/berita" className="inline-flex min-h-11 items-center font-semibold text-forest-700 hover:text-forest-900">
+                    Lihat semua
                   </Link>
-                ))
-              )}
+                </div>
+                {news.length === 0 ? (
+                  <EmptyState title="Belum ada berita" />
+                ) : (
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    {news.map((item) => (
+                      <Link key={item.id} to={`/berita/${item.slug}`} className="card group">
+                        <div className="aspect-video bg-forest-100">
+                          {item.imageUrl ? (
+                            <img src={item.imageUrl} alt={item.title} width={640} height={360} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                          ) : (
+                            <div className="flex h-full items-center justify-center px-4 text-sm text-forest-700">Berita Desa</div>
+                          )}
+                        </div>
+                        <div className="p-4">
+                          {item.category && <span className="badge-green mb-2">{item.category}</span>}
+                          <h3 className="font-bold text-forest-900 group-hover:text-forest-700">{item.title}</h3>
+                          <p className="mt-2 line-clamp-2 text-sm text-cream-700">{item.excerpt}</p>
+                          <p className="mt-3 text-xs text-cream-600">{formatRelative(item.publishedAt ?? item.createdAt)}</p>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <h2 className="section-title mb-6">Layanan Surat</h2>
+                <div className="card divide-y divide-cream-200">
+                  {services.length === 0 ? (
+                    <EmptyState title="Belum ada layanan" />
+                  ) : (
+                    services.map((service) => (
+                      <Link key={service.id} to="/layanan" className="flex min-h-16 items-center gap-3 p-4 hover:bg-cream-50">
+                        <div className="min-w-0 flex-1">
+                          <div className="font-bold text-forest-900">{service.name}</div>
+                          <div className="text-xs text-cream-700">Kode: {service.code}</div>
+                        </div>
+                        <span aria-hidden="true" className="text-xl text-forest-600">›</span>
+                      </Link>
+                    ))
+                  )}
+                </div>
+                <Link to="/layanan" className="btn-primary mt-4 w-full">Ajukan Permohonan Surat</Link>
+              </div>
             </div>
-            <Link to="/register" className="btn-primary w-full mt-4">
-              Ajukan Permohonan Surat
-            </Link>
-          </div>
+          )}
         </div>
       </section>
     </div>

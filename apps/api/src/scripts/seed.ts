@@ -18,6 +18,14 @@ async function seed(): Promise<void> {
     { name: 'warga', description: 'Warga desa - dapat mengajukan permohonan & pengaduan' },
     { name: 'petugas', description: 'Petugas desa - memproses permohonan & verifikasi' },
     { name: 'admin', description: 'Administrator - akses penuh sistem' },
+    { name: 'super_admin', description: 'Mengelola seluruh akun, permission, data master, dan konfigurasi' },
+    { name: 'kepala_desa', description: 'Memantau desa dan menyetujui dokumen sesuai kewenangan' },
+    { name: 'sekretaris_desa', description: 'Mengelola surat, arsip, agenda, dan administrasi umum' },
+    { name: 'kasi_pemerintahan', description: 'Mengelola kependudukan, verifikasi warga, dan mutasi' },
+    { name: 'kasi_kesejahteraan', description: 'Mengelola bansos, penerima, dan penyaluran bantuan' },
+    { name: 'kaur_keuangan', description: 'Mengelola APBDes, transaksi, realisasi, dan laporan keuangan' },
+    { name: 'kaur_perencanaan', description: 'Mengelola program kerja dan pembangunan desa' },
+    { name: 'operator_desa', description: 'Menginput dan memperbarui data sesuai izin' },
   ];
   for (const role of roles) {
     await db.execute(
@@ -52,6 +60,8 @@ async function seed(): Promise<void> {
     status: 'active',
     phone: '081200000002',
   });
+  await assignOperationalRole(db, adminId, 'super_admin');
+  await assignOperationalRole(db, petugasId, 'operator_desa');
   console.log(`[seed] Admin & petugas dibuat (admin_id=${adminId}, petugas_id=${petugasId})`);
 
   // 3) Warga contoh (5 akun, 3 active, 1 pending, 1 rejected)
@@ -73,6 +83,7 @@ async function seed(): Promise<void> {
       status: w.status as 'pending' | 'active' | 'rejected' | 'disabled',
       phone: '08120000' + w.nik.slice(-4),
     });
+    await assignOperationalRole(db, userId, 'warga');
     // Resident profile
     await db.execute(
       `INSERT INTO resident_profiles
@@ -112,14 +123,14 @@ async function seed(): Promise<void> {
       `INSERT INTO village_settings (village_name, district, regency, province, address, postal_code, phone, email, website, history, vision, mission, geography, potential, working_hours)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
-        'Desa Sukamaju', 'Kecamatan Cibadak', 'Kabupaten Bogor', 'Jawa Barat',
-        'Jl. Raya Sukamaju No. 1', '16710', '(021) 1234567', 'desa@sukamaju.id',
-        'https://sukamaju.id',
-        'Desa Sukamaju didirikan pada tahun 1950-an oleh para pelarian perang kemerdekaan. Nama Sukamaju diberikan dengan harapan desa ini terus berkembang dan maju. Pada awalnya desa hanya berisi 50 kepala keluarga, kini telah berkembang menjadi lebih dari 800 kepala keluarga.',
-        'Terwujudnya masyarakat Sukamaju yang mandiri, sejahtera, dan berbudaya berlandaskan nilai-nilai kebersamaan dan gotong royong.',
+        'Desa Bakung Kidul', 'Kecamatan Jamblang', 'Kabupaten Cirebon', 'Jawa Barat',
+        'Jl. Desa Bakung Kidul, Jamblang', '45156', '-', 'desa@bakungkidul.id',
+        'https://id.wikipedia.org/wiki/Bakung_Kidul,_Jamblang,_Cirebon',
+        'Desa Bakung Kidul adalah desa di Kecamatan Jamblang, Kabupaten Cirebon, Provinsi Jawa Barat.',
+        'Terwujudnya masyarakat Bakung Kidul yang mandiri, sejahtera, berbudaya, dan berlandaskan gotong royong.',
         '1. Meningkatkan kualitas pelayanan publik\n2. Mengembangkan potensi ekonomi desa\n3. Melestarikan budaya lokal\n4. Membangun infrastruktur desa\n5. Memberdayakan masyarakat',
-        'Desa Sukamaju terletak di dataran rendah dengan ketinggian 200 mdpl. Luas wilayah 5,2 km persegi. Beriklim tropis dengan curah hujan sedang. Berbatasan dengan desa lain di empat penjuru.',
-        'Potensi utama: pertanian padi, hortikultura, peternakan ayam, kerajinan bambu, dan wisata agro. Lahan pertanian subur seluas 300 hektar.',
+        'Desa Bakung Kidul terletak di Kecamatan Jamblang, Kabupaten Cirebon, Jawa Barat. Koordinat pusat desa: 6°39′35″S 108°29′05″E.',
+        'Potensi desa mencakup pertanian, kegiatan ekonomi warga, UMKM, dan pelayanan sosial masyarakat.',
         'Senin-Jumat: 08.00-15.00, Sabtu: 08.00-12.00',
       ]
     );
@@ -151,8 +162,8 @@ async function seed(): Promise<void> {
     {
       title: 'Gotong Royong Pembersihan Saluran Air',
       slug: 'gotong-royong-pembersihan-saluran-air',
-      excerpt: 'Warga Desa Sukamaju bergotong royong membersihkan saluran air untuk menghadapi musim hujan.',
-      content: 'Pada hari Sabtu tanggal 15 Oktober 2024, seluruh warga Dusun Cibadak bergotong royong membersihkan saluran air yang mengalir di sepanjang jalan utama desa. Kegiatan ini dihadiri oleh Kepala Desa, perangkat desa, dan tokoh masyarakat. Gotong royong dilakukan untuk mengantisipasi banjir saat musim hujan tiba. Kegiatan dimulai pukul 07.00 WIB dan selesai pukul 11.00 WIB. Hasilnya, saluran air kembali bersih dan dapat mengalir dengan lancar.',
+      excerpt: 'Warga Desa Bakung Kidul bergotong royong membersihkan saluran air untuk menghadapi musim hujan.',
+      content: 'Warga Desa Bakung Kidul melaksanakan gotong royong membersihkan saluran air yang mengalir di lingkungan desa. Kegiatan diikuti oleh warga dan perangkat desa sebagai upaya menjaga kebersihan serta mencegah aliran air tersumbat saat musim hujan.',
       category: 'Kegiatan',
       status: 'published',
     },
@@ -160,7 +171,7 @@ async function seed(): Promise<void> {
       title: 'Pelatihan Pertanian Organik untuk Petani',
       slug: 'pelatihan-pertanian-organik-untuk-petani',
       excerpt: 'Pemerintah desa mengadakan pelatihan pertanian organik gratis bagi para petani.',
-      content: 'Dalam rangka meningkatkan kualitas hasil pertanian, Pemerintah Desa Sukamaju bekerjasama dengan Dinas Pertanian Kabupaten Bogor menyelenggarakan pelatihan pertanian organik. Pelatihan diikuti oleh 40 petani dari berbagai dusun. Materi mencakup teknik pembuatan pupuk organik, pengendalian hama tanpa pestisida, dan strategi pemasaran produk organik. Pelatihan berlangsung selama tiga hari di Balai Desa.',
+      content: 'Pemerintah Desa Bakung Kidul menyelenggarakan pelatihan pertanian organik bagi petani setempat. Materi mencakup pembuatan pupuk organik, pengendalian hama yang ramah lingkungan, dan strategi pemasaran hasil pertanian.',
       category: 'Pelatihan',
       status: 'published',
     },
@@ -168,7 +179,7 @@ async function seed(): Promise<void> {
       title: 'Bantuan Sosial untuk Warga Terdampak',
       slug: 'bantuan-sosial-untuk-warga-terdampak',
       excerpt: 'Distribusi bantuan sosial kepada warga kurang mampu dilakukan minggu ini.',
-      content: 'Pemerintah Desa Sukamaju mendistribusikan bantuan sosial kepada 50 kepala keluarga kurang mampu. Bantuan berupa sembako dan uang tunai. Distribusi dilakukan secara bertahap mengikuti protokol kesehatan. Warga penerima bantuan telah melalui verifikasi oleh tim pemerintah desa bersama ketua RT setempat.',
+      content: 'Pemerintah Desa Bakung Kidul mendistribusikan bantuan sosial kepada warga yang memenuhi kriteria penerima. Distribusi dilakukan secara bertahap dan melalui proses verifikasi petugas desa.',
       category: 'Bantuan',
       status: 'published',
     },
@@ -187,9 +198,9 @@ async function seed(): Promise<void> {
 
   // 7) Pengumuman
   const announcements = [
-    { title: 'Libur Hari Raya Idul Fitri', content: 'Diberitahukan kepada seluruh warga Desa Sukamaju bahwa kantor desa akan libur selama 7 hari pada hari raya Idul Fitri. Pelayanan akan kembali normal setelah hari ketujuh.', status: 'published', pinned: 1 },
+    { title: 'Libur Hari Raya Idul Fitri', content: 'Diberitahukan kepada seluruh warga Desa Bakung Kidul bahwa kantor desa akan libur selama hari raya Idul Fitri sesuai jadwal pelayanan desa.', status: 'published', pinned: 1 },
     { title: 'Jadwal Pemeriksaan Kesehatan Gratis', content: 'Puskesmas akan mengadakan pemeriksaan kesehatan gratis bagi warga lansia pada tanggal 20 Oktober 2024 di Balai Desa.', status: 'published', pinned: 0 },
-    { title: 'Pemilihan Kepala Dusun Baru', content: 'Akan diadakan pemilihan Kepala Dusun Cibadak menggantikan yang telah pensiun. Pendaftaran calon dibuka mulai tanggal 1 November 2024.', status: 'published', pinned: 0 },
+    { title: 'Pemeriksaan Kesehatan Warga', content: 'Warga dapat mengikuti pemeriksaan kesehatan yang dijadwalkan oleh pelayanan kesehatan setempat di Balai Desa Bakung Kidul.', status: 'published', pinned: 0 },
   ];
   for (const a of announcements) {
     const exists = await db.query<{ id: number }>('SELECT id FROM announcements WHERE title = ?', [a.title]);
@@ -343,19 +354,19 @@ async function seed(): Promise<void> {
       const r = await db.execute(
         `INSERT INTO households (kk_number, address, rt, rw, dusun, head_resident_id, notes)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        ['3201010101900001', 'Jl. Melati No. 5', '001', '002', 'Dusun Cibadak', budiRes[0].id, 'KK Budi Santoso']
+        ['3201010101900001', 'Jl. Melati No. 5', '001', '002', 'Bakung Kidul', budiRes[0].id, 'KK Budi Santoso']
       );
       kk1Id = (r as { insertId?: number }).insertId ?? 0;
       // Set Budi sebagai kepala
       await db.execute(
-        `INSERT INTO household_members (household_id, resident_id, role, is_head) VALUES (?, ?, 'kepala', 1)`,
+        `INSERT INTO household_members (household_id, resident_id, role, relationship, is_head) VALUES (?, ?, 'kepala', 'kepala', 1)`,
         [kk1Id, budiRes[0].id]
       );
       await db.execute('UPDATE resident_profiles SET household_id = ?, household_role = ? WHERE id = ?', [kk1Id, 'kepala', budiRes[0].id]);
       // Siti sebagai istri
       if (siti.length > 0) {
         await db.execute(
-          `INSERT INTO household_members (household_id, resident_id, role, is_head) VALUES (?, ?, 'istri', 0)`,
+          `INSERT INTO household_members (household_id, resident_id, role, relationship, is_head) VALUES (?, ?, 'istri', 'istri', 0)`,
           [kk1Id, sitiRes[0].id]
         );
         await db.execute('UPDATE resident_profiles SET household_id = ?, household_role = ? WHERE id = ?', [kk1Id, 'istri', sitiRes[0].id]);
@@ -375,7 +386,7 @@ async function seed(): Promise<void> {
         verifiedById: adminId,
       });
       await db.execute(
-        `INSERT INTO household_members (household_id, resident_id, role, is_head) VALUES (?, ?, 'anak', 0)`,
+        `INSERT INTO household_members (household_id, resident_id, role, relationship, is_head) VALUES (?, ?, 'anak', 'anak', 0)`,
         [kk1Id, anak1Id]
       );
       await db.execute('UPDATE resident_profiles SET household_id = ?, household_role = ? WHERE id = ?', [kk1Id, 'anak', anak1Id]);
@@ -392,11 +403,11 @@ async function seed(): Promise<void> {
       const r = await db.execute(
         `INSERT INTO households (kk_number, address, rt, rw, dusun, head_resident_id, notes)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        ['3201010303900003', 'Jl. Mawar No. 12', '003', '001', 'Dusun Sukamulya', agusRes[0].id, 'KK Agus Wijaya']
+        ['3201010303900003', 'Jl. Mawar No. 12', '003', '001', 'Bakung Kidul', agusRes[0].id, 'KK Agus Wijaya']
       );
       kk2Id = (r as { insertId?: number }).insertId ?? 0;
       await db.execute(
-        `INSERT INTO household_members (household_id, resident_id, role, is_head) VALUES (?, ?, 'kepala', 1)`,
+        `INSERT INTO household_members (household_id, resident_id, role, relationship, is_head) VALUES (?, ?, 'kepala', 'kepala', 1)`,
         [kk2Id, agusRes[0].id]
       );
       await db.execute('UPDATE resident_profiles SET household_id = ?, household_role = ? WHERE id = ?', [kk2Id, 'kepala', agusRes[0].id]);
@@ -416,7 +427,7 @@ async function seed(): Promise<void> {
         phonePublished: true,
       });
       await db.execute(
-        `INSERT INTO household_members (household_id, resident_id, role, is_head) VALUES (?, ?, 'istri', 0)`,
+        `INSERT INTO household_members (household_id, resident_id, role, relationship, is_head) VALUES (?, ?, 'istri', 'istri', 0)`,
         [kk2Id, dewiId]
       );
       await db.execute('UPDATE resident_profiles SET household_id = ?, household_role = ? WHERE id = ?', [kk2Id, 'istri', dewiId]);
@@ -435,7 +446,7 @@ async function seed(): Promise<void> {
         verifiedById: adminId,
       });
       await db.execute(
-        `INSERT INTO household_members (household_id, resident_id, role, is_head) VALUES (?, ?, 'anak', 0)`,
+        `INSERT INTO household_members (household_id, resident_id, role, relationship, is_head) VALUES (?, ?, 'anak', 'anak', 0)`,
         [kk2Id, anak2Id]
       );
       await db.execute('UPDATE resident_profiles SET household_id = ?, household_role = ? WHERE id = ?', [kk2Id, 'anak', anak2Id]);
@@ -451,11 +462,11 @@ async function seed(): Promise<void> {
       const r = await db.execute(
         `INSERT INTO households (kk_number, address, rt, rw, dusun, head_resident_id, notes)
          VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        ['3201010404900004', 'Jl. Anggrek No. 3', '002', '001', 'Dusun Cibadak', dedenRes[0].id, 'KK Deden (pending)']
+        ['3201010404900004', 'Jl. Anggrek No. 3', '002', '001', 'Bakung Kidul', dedenRes[0].id, 'KK Deden (pending)']
       );
       const kk3Id = (r as { insertId?: number }).insertId ?? 0;
       await db.execute(
-        `INSERT INTO household_members (household_id, resident_id, role, is_head) VALUES (?, ?, 'kepala', 1)`,
+        `INSERT INTO household_members (household_id, resident_id, role, relationship, is_head) VALUES (?, ?, 'kepala', 'kepala', 1)`,
         [kk3Id, dedenRes[0].id]
       );
       await db.execute('UPDATE resident_profiles SET household_id = ?, household_role = ? WHERE id = ?', [kk3Id, 'kepala', dedenRes[0].id]);
@@ -476,11 +487,16 @@ async function seed(): Promise<void> {
     { name: 'Jasa Transportasi', slug: 'jasa-transportasi', icon: 'truck', description: 'Ojek, angkutan, cargo' },
   ];
   for (const c of categories) {
-    const exists = await db.query<{ id: number }>('SELECT id FROM business_categories WHERE slug = ?', [c.slug]);
+    const exists = await db.query<{ id: number }>('SELECT id FROM business_categories WHERE name = ? LIMIT 1', [c.name]);
     if (exists.length === 0) {
       await db.execute(
         `INSERT INTO business_categories (name, slug, icon, description, active, sort_order) VALUES (?, ?, ?, ?, 1, ?)`,
         [c.name, c.slug, c.icon, c.description, categories.indexOf(c)]
+      );
+    } else {
+      await db.execute(
+        `UPDATE business_categories SET slug = ?, icon = ?, description = ?, active = 1, sort_order = ? WHERE id = ?`,
+        [c.slug, c.icon, c.description, categories.indexOf(c), exists[0].id]
       );
     }
   }
@@ -503,9 +519,9 @@ async function seed(): Promise<void> {
       description: 'Spesialis servis motor Honda, Yamaha, dan Suzuki. Tune up, ganti oli, ketok magic. Buka tiap hari 08.00-17.00.',
       whatsapp: '6281200000011',
       whatsappPublished: true,
-      address: 'Jl. Melati No. 5, Dusun Cibadak',
+      address: 'Jl. Melati No. 5, Desa Bakung Kidul',
       rt: '001', rw: '002',
-      latitude: -6.4010, longitude: 106.7970,
+      latitude: -6.6592, longitude: 108.4850,
       status: 'approved',
     },
     {
@@ -515,9 +531,9 @@ async function seed(): Promise<void> {
       description: 'Sembako, kebutuhan harian, dan jajanan anak. Harga ramah, pelayanan ramah.',
       whatsapp: '6281200000012',
       whatsappPublished: true,
-      address: 'Jl. Melati No. 5A, Dusun Cibadak',
+      address: 'Jl. Melati No. 5A, Desa Bakung Kidul',
       rt: '001', rw: '002',
-      latitude: -6.4012, longitude: 106.7972,
+      latitude: -6.6594, longitude: 108.4852,
       status: 'approved',
     },
     {
@@ -527,9 +543,9 @@ async function seed(): Promise<void> {
       description: 'Perbaikan TV, kulkas, AC, dan kipas angin. Garansi 1 bulan.',
       whatsapp: '6281200000013',
       whatsappPublished: true,
-      address: 'Jl. Mawar No. 12, Dusun Sukamulya',
+      address: 'Jl. Mawar No. 12, Desa Bakung Kidul',
       rt: '003', rw: '001',
-      latitude: -6.4050, longitude: 106.7990,
+      latitude: -6.6600, longitude: 108.4858,
       status: 'approved',
     },
     {
@@ -539,9 +555,9 @@ async function seed(): Promise<void> {
       description: 'Menerima pekerjaan bangunan, renovasi, dan genteng. Tim berpengalaman 10+ tahun.',
       whatsapp: '6281200000014',
       whatsappPublished: false, // tidak dipublikasi
-      address: 'Dusun Cibadak',
+      address: 'Desa Bakung Kidul',
       rt: '001', rw: '002',
-      latitude: -6.4020, longitude: 106.7980,
+      latitude: -6.6598, longitude: 108.4840,
       status: 'approved',
     },
     {
@@ -551,9 +567,9 @@ async function seed(): Promise<void> {
       description: 'Katering harian dan acara. Menu harian: nasi, lauk, sayur. Pesan H-1.',
       whatsapp: '6281200000015',
       whatsappPublished: true,
-      address: 'Dusun Sukamulya',
+      address: 'Desa Bakung Kidul',
       rt: '003', rw: '001',
-      latitude: -6.4060, longitude: 106.7995,
+      latitude: -6.6605, longitude: 108.4860,
       status: 'approved',
     },
     {
@@ -563,9 +579,9 @@ async function seed(): Promise<void> {
       description: 'Menerima jahit baju, kebaya, dan seragam. Ukuran custom.',
       whatsapp: '6281200000016',
       whatsappPublished: false,
-      address: 'Dusun Cibadak',
+      address: 'Desa Bakung Kidul',
       rt: '002', rw: '001',
-      latitude: -6.4030, longitude: 106.7985,
+      latitude: -6.6608, longitude: 108.4855,
       status: 'pending', // belum disetujui
     },
   ];
@@ -590,50 +606,50 @@ async function seed(): Promise<void> {
   // 15) Map locations (penanda peta desa)
   const mapLocations = [
     {
-      name: 'Kantor Desa Sukamaju',
+      name: 'Kantor Desa Bakung Kidul',
       type: 'kantor_desa',
-      description: 'Kantor pusat pemerintahan Desa Sukamaju',
-      latitude: -6.4000, longitude: 106.8000,
-      address: 'Jl. Raya Sukamaju No. 1',
+      description: 'Kantor pemerintahan Desa Bakung Kidul',
+      latitude: -6.6597, longitude: 108.4847,
+      address: 'Desa Bakung Kidul, Kecamatan Jamblang',
       icon: 'building',
     },
     {
       name: 'Balai Pertemuan Warga',
       type: 'fasilitas_umum',
       description: 'Balai untuk kegiatan warga, posyandu, dan pertemuan',
-      latitude: -6.4015, longitude: 106.7985,
-      address: 'Dusun Cibadak',
+      latitude: -6.6592, longitude: 108.4852,
+      address: 'Desa Bakung Kidul',
       icon: 'users',
     },
     {
       name: 'Puskesmas Pembantu',
       type: 'fasilitas_umum',
       description: 'Layanan kesehatan dasar untuk warga',
-      latitude: -6.4025, longitude: 106.7995,
-      address: 'Dusun Sukamulya',
+      latitude: -6.6602, longitude: 108.4840,
+      address: 'Desa Bakung Kidul',
       icon: 'heart',
     },
     {
       name: 'Lapangan Desa',
       type: 'fasilitas_umum',
       description: 'Lapangan olahraga dan kegiatan terbuka',
-      latitude: -6.3995, longitude: 106.8010,
-      address: 'Pusat desa',
+      latitude: -6.6588, longitude: 108.4860,
+      address: 'Desa Bakung Kidul',
       icon: 'flag',
     },
     {
       name: 'Batas Wilayah Utara',
       type: 'batas_desa',
-      description: 'Batas utara Desa Sukamaju dengan desa tetangga',
-      latitude: -6.3950, longitude: 106.8000,
+      description: 'Titik batas wilayah utara Desa Bakung Kidul',
+      latitude: -6.6570, longitude: 108.4847,
       address: '',
       icon: 'map-pin',
     },
     {
       name: 'Batas Wilayah Selatan',
       type: 'batas_desa',
-      description: 'Batas selatan Desa Sukamaju',
-      latitude: -6.4080, longitude: 106.8000,
+      description: 'Titik batas wilayah selatan Desa Bakung Kidul',
+      latitude: -6.6630, longitude: 108.4847,
       address: '',
       icon: 'map-pin',
     },
@@ -664,7 +680,7 @@ async function seed(): Promise<void> {
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
     'base64'
   );
-  const mapFileName = 'peta-desa-sukamaju-demo.png';
+  const mapFileName = 'peta-desa-bakung-kidul-demo.png';
   const mapFilePath = path.join(storageDir, mapFileName);
   if (!fs.existsSync(mapFilePath)) {
     fs.writeFileSync(mapFilePath, pngBuffer);
@@ -676,13 +692,13 @@ async function seed(): Promise<void> {
       `INSERT INTO map_files (title, description, file_name, file_path, mime_type, file_size, attribution, uploaded_by_id)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       [
-        'Peta Desa Sukamaju (Demo)',
+        'Peta Desa Bakung Kidul (Demo)',
         'File peta demo placeholder untuk pengujian tombol download. BUKAN batas desa resmi. Ganti dengan peta resmi yang berlisensi.',
         mapFileName,
         mapFilePath,
         'image/png',
         pngBuffer.length,
-        'Sumber: Pemerintah Desa Sukamaju (demo)',
+        'Sumber: Pemerintah Desa Bakung Kidul (demo)',
         adminId,
       ]
     );
@@ -722,6 +738,22 @@ async function ensureUser(
     [params.email, params.nik ?? null, params.passwordHash, params.fullName, params.role, params.status, params.phone ?? null]
   );
   return (result as { insertId?: number }).insertId ?? 0;
+}
+
+async function assignOperationalRole(
+  db: Awaited<ReturnType<typeof getDb>>,
+  userId: number,
+  roleName: string
+): Promise<void> {
+  const roleRows = await db.query<{ id: number }>('SELECT id FROM roles WHERE name = ? LIMIT 1', [roleName]);
+  if (!roleRows[0]) return;
+  await db.execute(
+    'INSERT INTO user_roles (user_id, role_id) VALUES (?, ?) ON CONFLICT(user_id, role_id) DO NOTHING',
+    [userId, roleRows[0].id]
+  ).catch(() => db.execute(
+    'INSERT IGNORE INTO user_roles (user_id, role_id) VALUES (?, ?)',
+    [userId, roleRows[0].id]
+  ));
 }
 
 // Helper untuk membuat resident_profile tanpa user (untuk anggota KK yang belum punya akun)

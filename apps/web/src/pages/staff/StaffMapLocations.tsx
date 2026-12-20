@@ -405,7 +405,7 @@ export function StaffMapLocations() {
               value={locForm.name}
               onChange={(e) => setLocForm({ ...locForm, name: e.target.value })}
               className="input"
-              placeholder="Kantor Desa Sukamaju"
+              placeholder="Kantor Desa Bakung Kidul"
             />
           </div>
           <div>
@@ -455,7 +455,7 @@ export function StaffMapLocations() {
                 value={locForm.longitude}
                 onChange={(e) => setLocForm({ ...locForm, longitude: e.target.value })}
                 className="input"
-                placeholder="106.800000"
+                placeholder="108.484700"
               />
             </div>
           </div>
@@ -514,7 +514,7 @@ export function StaffMapLocations() {
               value={fileForm.title}
               onChange={(e) => setFileForm({ ...fileForm, title: e.target.value })}
               className="input"
-              placeholder="Peta Wilayah Desa Sukamaju 2024"
+              placeholder="Peta Wilayah Desa Bakung Kidul"
             />
           </div>
           <div>
@@ -535,7 +535,7 @@ export function StaffMapLocations() {
               value={fileForm.attribution}
               onChange={(e) => setFileForm({ ...fileForm, attribution: e.target.value })}
               className="input"
-              placeholder="Pemerintah Desa Sukamaju"
+              placeholder="Pemerintah Desa Bakung Kidul"
             />
           </div>
           <div>

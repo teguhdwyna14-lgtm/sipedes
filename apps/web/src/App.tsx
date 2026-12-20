@@ -76,12 +76,12 @@ function App() {
         <Route path="/jasa-usaha" element={<BusinessDirectoryPage />} />
         <Route path="/jasa-usaha/:id" element={<BusinessDetailPage />} />
         <Route path="/peta" element={<VillageMapPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/force-change-password" element={<ForceChangePasswordPage />} />
+        <Route path="/404" element={<NotFoundPage />} />
+        <Route path="*" element={<Navigate to="/404" replace />} />
       </Route>
-
-      {/* Auth */}
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
-      <Route path="/force-change-password" element={<ForceChangePasswordPage />} />
 
       {/* Warga dashboard */}
       <Route path="/warga" element={<DashboardLayout allowedRoles={['warga']} />}>
@@ -117,9 +117,6 @@ function App() {
         <Route path="peta" element={<StaffMapLocations />} />
       </Route>
 
-      {/* 404 */}
-      <Route path="/404" element={<NotFoundPage />} />
-      <Route path="*" element={<Navigate to="/404" replace />} />
     </Routes>
   );
 }

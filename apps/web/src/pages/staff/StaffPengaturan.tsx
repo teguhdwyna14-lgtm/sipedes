@@ -159,9 +159,9 @@ export function StaffPengaturan() {
         <div className="card p-6">
           <h2 className="text-lg font-bold text-forest-900 mb-4">Identitas Desa</h2>
           <div className="grid sm:grid-cols-2 gap-4">
-            {field('village_name', 'Nama Desa *', 'text', 'Sukamaju')}
-            {field('district', 'Kecamatan', 'text', 'Kecamatan')}
-            {field('regency', 'Kabupaten/Kota', 'text', 'Kabupaten')}
+            {field('village_name', 'Nama Desa *', 'text', 'Desa Bakung Kidul')}
+            {field('district', 'Kecamatan', 'text', 'Jamblang')}
+            {field('regency', 'Kabupaten/Kota', 'text', 'Kabupaten Cirebon')}
             {field('province', 'Provinsi', 'text', 'Provinsi')}
             {field('postal_code', 'Kode Pos', 'text', '12345')}
             {field('logo_url', 'URL Logo', 'url', 'https://...')}

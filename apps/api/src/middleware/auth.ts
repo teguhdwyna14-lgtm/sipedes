@@ -40,3 +40,37 @@ export function requireRole(...roles: Array<'warga' | 'petugas' | 'admin'>) {
 }
 
 export const requireStaff = requireRole('petugas', 'admin');
+
+export function requireOperationalRole(...roles: string[]) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      unauthorized(res);
+      return;
+    }
+    const assignedRoles = req.user.roles ?? [];
+    const legacyRoleMatches =
+      (roles.includes('super_admin') && req.user.role === 'admin') ||
+      (roles.includes('operator_desa') && req.user.role === 'petugas');
+    if (!assignedRoles.some((role) => roles.includes(role)) && !legacyRoleMatches) {
+      forbidden(res, 'Peran tidak memiliki akses ke sumber daya ini');
+      return;
+    }
+    next();
+  };
+}
+
+export function requirePermission(...permissions: string[]) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      unauthorized(res);
+      return;
+    }
+    const assigned = new Set(req.user.permissions ?? []);
+    if (req.user.role === 'admin') assigned.add('*');
+    if (!permissions.some((permission) => assigned.has(permission) || assigned.has('*'))) {
+      forbidden(res, 'Akun tidak memiliki izin untuk tindakan ini');
+      return;
+    }
+    next();
+  };
+}

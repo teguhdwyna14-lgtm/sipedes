@@ -4,6 +4,8 @@ export interface JwtUserPayload {
   sub: number; // user id
   email: string;
   role: 'warga' | 'petugas' | 'admin';
+  roles?: string[];
+  permissions?: string[];
   status: 'pending' | 'active' | 'rejected' | 'disabled';
 }
 
