@@ -67,3 +67,4 @@ Di panel admin: tambah KK dahulu, kemudian buat akun warga. Username warga diten
 - Foto hero dan kartu menggunakan URL Unsplash dan memerlukan internet; ganti dengan foto desa sendiri untuk situs resmi.
 - Nomor WA jasa masukkan format 628xxxxxxxxx. Jangan unggah data pribadi warga tanpa dasar hukum dan persetujuan/otorisasi yang sesuai.
 - SQLite dipakai langsung, jadi tidak perlu XAMPP/MySQL.
+tes
