@@ -36,6 +36,20 @@ npm run dev
 
 Buka `http://localhost:5173`. API berjalan di `http://localhost:4000`. Untuk mempertahankan database yang sudah ada, arahkan `DB_STORAGE` ke file database tersebut dan jalankan migration setelah membuat backup; jangan jalankan `db:seed` pada database berisi data yang ingin dipertahankan.
 
+Untuk mereset password akun admin demo tanpa mengubah file kode, jalankan di PowerShell:
+
+```powershell
+cd G:\Downloads\Compressed\sipedes-main\apps\api
+$env:DB_CLIENT = "sqlite"
+$env:DB_STORAGE = "G:\Downloads\Compressed\sipedes-main\storage\sipedes-demo.sqlite"
+$securePassword = Read-Host "Password admin baru" -AsSecureString
+$env:ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", $securePassword).Password
+npm run admin:reset-password
+Remove-Item Env:ADMIN_PASSWORD
+```
+
+Password harus minimal 8 karakter dan mengandung huruf serta angka. Password dimasukkan hanya di komputer lokal, tidak disimpan di kode atau GitHub.
+
 ### Menjalankan aplikasi Flask lama
 
 Aplikasi Flask tetap dapat dijalankan dari folder utama, terpisah dari web React:
